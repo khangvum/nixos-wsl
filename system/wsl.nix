@@ -33,4 +33,9 @@
       user.default = username;
     };
   };
+
+  systemd.services.wsl-mnt-guard = {
+    enable = true;
+    serviceConfig.ExecStart = lib.mkForce "${pkgs.coreutils}/bin/true";
+  };
 }
