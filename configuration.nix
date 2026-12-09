@@ -57,6 +57,23 @@
   # To install terraform
   nixpkgs.config.allowUnfree = true;
 
+  # Allow unpatched/dynamic binaries to find shared libraries
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      openssl
+      zlib
+    ];
+  };
+
+  # Allow unpatched/dynamic binaries to find shared libraries in the user session
+  environment.sessionVariables = {
+    LD_LIBRARY_PATH = lib.makeLibraryPath [
+      pkgs.openssl
+      pkgs.zlib
+    ];
+  };
+
   # Sytem packages
   environment.systemPackages = with pkgs; [
     git
@@ -70,10 +87,19 @@
     nettools
     termshark
     openssh
+    openssl
     wget  # For vscode-server
     nodejs_24
+    nodejs_26
   ];
 
   # vscode-server
   services.vscode-server.enable = true;
+
+  # Allow vscode-server to find shared libraries
+  systemd.services.vscode-server.environment = {
+    LD_LIBRARY_PATH = lib.makeLibraryPath [
+      pkgs.openssl
+    ];
+  };
 }
