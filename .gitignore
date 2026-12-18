@@ -1,3 +1,3 @@
-password
-ssh
+/secrets/password
+/secrets/ssh
 .vscode

@@ -84,11 +84,18 @@ The `secrets` directory is used for **_secrets management_**, including:
 | `password` | **_Hashed password_** for the user     |
 |   `ssh`    | **_OpenSSH public key_** authorization |
 
-These files should have **_restricted permission_** to prevent unauthorized access:
+Create the local secret files from the templates, replace their placeholders, and **_restrict access_**:
 
 ```bash
-sudo chmod 600 /etc/nixos/.dotfiles/secrets/password
+cd /etc/nixos/.dotfiles
+cp secrets/password.template secrets/password
+cp secrets/ssh.template secrets/ssh
+chmod 700 secrets
+chmod 600 secrets/password
+chmod 644 secrets/ssh
 ```
+
+Generate a SHA-512 password hash locally with `mkpasswd -m sha-512` and put the result in `secrets/password`.
 
 ## Prerequisites
 
@@ -114,8 +121,8 @@ sudo chmod 600 /etc/nixos/.dotfiles/secrets/password
 
 2.  **Update the secret files:**
 
-- Update [`password`](secrets/password.template) to specify your actual hashed password.
-- Update [`ssh`](secrets/ssh.template) to capture the public SSH key.
+- Copy [`password.template`](secrets/password.template) to `secrets/password` and fill it with a locally generated password hash.
+- Copy [`ssh.template`](secrets/ssh.template) to `secrets/ssh` and fill it with the public key for the configured user.
 
 3.  **Apply the settings:**
 
@@ -132,4 +139,4 @@ sudo chmod 600 /etc/nixos/.dotfiles/secrets/password
   ```
 
 > [!IMPORTANT]
-> Home Manager must be configured in the environment using the [Standalone installation](https://nix-community.github.io/home-manager/index.xhtml#sec-install-standalone) prior to executing the command.
+> To run `home-manager switch` directly, first install Home Manager using the [Standalone installation](https://nix-community.github.io/home-manager/index.xhtml#sec-install-standalone). The setup script uses the installed `home-manager` command when available; otherwise, it runs the CLI from the `release-26.11` flake.
